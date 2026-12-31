@@ -57,6 +57,7 @@ export function EventForm({
   const [access, setAccess] = useState<EventAccess>(initial?.access ?? "list");
   const [useScore, setUseScore] = useState(initial?.useScore ?? true);
   const [useVote, setUseVote] = useState(initial?.useVote ?? false);
+  const [voteTitle, setVoteTitle] = useState(initial?.voteTitle ?? "");
   const [maxPicks, setMaxPicks] = useState(String(initial?.maxPicks ?? 1));
   const [allowEdit, setAllowEdit] = useState(initial?.allowEdit ?? false);
   const [showResults, setShowResults] = useState(initial?.showResults ?? true);
@@ -104,6 +105,7 @@ export function EventForm({
       access,
       useScore,
       useVote,
+      voteTitle,
       maxPicks: useVote ? Number(maxPicks || NaN) : (initial?.maxPicks ?? 1),
       allowEdit,
       showResults,
@@ -170,6 +172,17 @@ export function EventForm({
           <Toggle checked={useScore} onChange={setUseScore} disabled={locked} label="ໃຫ້ຄະແນນ" hint="ໃຫ້ຄະແນນທຸກຄົນຕາມເກນ" />
           <Toggle checked={useVote} onChange={setUseVote} disabled={locked} label="ໂຫວດ" hint="ເລືອກຄົນທີ່ມັກ" />
         </div>
+        {useVote && (
+          <Field label="ຫົວຂໍ້ໂຫວດ (ໂຫວດຫຍັງ)" hint="ຜູ້ໂຫວດ ແລະ ຈໍສະແດງຈະເຫັນ. ແກ້ໄດ້ຕະຫຼອດ, ເຖິງວ່າງານເປີດແລ້ວ.">
+            <input
+              className={inputClass}
+              value={voteTitle}
+              maxLength={LIMITS.title}
+              placeholder="ເຊັ່ນ: ຂວັນໃຈມະຫາຊົນ"
+              onChange={(e) => setVoteTitle(e.target.value)}
+            />
+          </Field>
+        )}
         {useVote && (
           <Field label="ໂຫວດໄດ້ສູງສຸດຈັກຄົນ (ຕໍ່ຜູ້ໂຫວດ 1 ຄົນ)">
             <input

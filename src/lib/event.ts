@@ -23,6 +23,7 @@ export function parseEvent(id: string, raw: unknown): EventView | null {
     access: e.access === "open" ? "open" : "list",
     useScore: e.useScore === true,
     useVote: e.useVote === true,
+    voteTitle: String(e.voteTitle ?? ""),
     maxPicks: Number(e.maxPicks ?? 1),
     allowEdit: e.allowEdit === true,
     showResults: e.showResults === true,
@@ -35,6 +36,10 @@ export function parseEvent(id: string, raw: unknown): EventView | null {
       ([kid, k]): Criterion => ({ id: kid, name: String(k.name ?? ""), max: Number(k.max ?? 0) }),
     ),
   };
+}
+
+export function voteHeading(event: { voteTitle: string }): string {
+  return event.voteTitle ? `ໂຫວດ: ${event.voteTitle}` : "ໂຫວດ";
 }
 
 /** ມຸມມອງທີ່ງານນີ້ໃຊ້ໄດ້ */

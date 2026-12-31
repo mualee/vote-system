@@ -16,6 +16,7 @@ const event: EventSettings = {
   access: "list",
   useScore: true,
   useVote: true,
+  voteTitle: "",
   maxPicks: 2,
   allowEdit: false,
   showResults: true,

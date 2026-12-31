@@ -11,10 +11,10 @@ export const GET = route<{ id: string }>(async ({ req, db, params }): Promise<Vo
   // ງານ draft ຍັງເປັນຄວາມລັບ: ບອກພຽງວ່າຍັງບໍ່ເປີດ
   if (event.status === "draft") return { status: "draft", event: null, me: null };
 
-  const { title, access, useScore, useVote, maxPicks, allowEdit, showResults, candidates, criteria } = event;
+  const { title, access, useScore, useVote, voteTitle, maxPicks, allowEdit, showResults, candidates, criteria } = event;
   const state: VoteState = {
     status: event.status,
-    event: { title, access, useScore, useVote, maxPicks, allowEdit, showResults, candidates, criteria },
+    event: { title, access, useScore, useVote, voteTitle, maxPicks, allowEdit, showResults, candidates, criteria },
     me: null,
   };
 

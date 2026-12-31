@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { QrCode } from "@/components/QrCode";
 import { Button, Loading } from "@/components/ui";
-import { currentScreen } from "@/lib/event";
+import { currentScreen, voteHeading } from "@/lib/event";
 import { scoreBoard, voteBoard } from "@/lib/scoring";
 import type { Counts } from "@/lib/types";
 import { Board } from "./Board";
@@ -59,6 +59,7 @@ export function LiveApp({ id, follow }: { id: string; follow: boolean }) {
         <div className={`flex flex-1 flex-col gap-[2vw] ${single ? "" : "lg:flex-row"}`}>
           {!event.showResults ? (
             <div className="flex flex-1 flex-col items-center justify-center rounded-3xl bg-brand-dark p-8 text-center">
+              {view === "vote" && <h2 className="text-[clamp(1.5rem,3.4vw,4rem)] leading-[1.5] font-bold">{voteHeading(event)}</h2>}
               <p className="text-[clamp(2.25rem,6vw,7rem)] leading-[1.5] font-bold text-gold">ລໍຖ້າປະກາດຜົນ</p>
             </div>
           ) : !results ? (
@@ -76,7 +77,7 @@ export function LiveApp({ id, follow }: { id: string; follow: boolean }) {
                   showTotal
                 />
               )}
-              {showVote && <Board title="ໂຫວດ" unit="ໂຫວດ" rows={voteBoard(event, results, counts.ballots)} started={started} />}
+              {showVote && <Board title={voteHeading(event)} unit="ໂຫວດ" rows={voteBoard(event, results, counts.ballots)} started={started} />}
             </div>
           )}
 

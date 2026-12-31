@@ -272,6 +272,18 @@ describe.concurrent("admin operations", () => {
     expect(await read(`events/${id}/screen`)).toBe("qr");
   });
 
+  it("shows the vote topic to voters, and keeps it when other settings change", async () => {
+    const { id, event } = await openEvent(token, { voteTitle: " ຂວັນໃຈມະຫາຊົນ " });
+    expect(event.voteTitle).toBe("ຂວັນໃຈມະຫາຊົນ");
+    await ok(admin.patch({ token, body: { showResults: false } }, id));
+    expect((await ok<VoteState>(voteApi.get(id))).event!.voteTitle).toBe("ຂວັນໃຈມະຫາຊົນ");
+    // ແກ້ໄດ້ຂະນະງານເປີດຢູ່
+    await ok(admin.patch({ token, body: { voteTitle: "ຊຸດງາມ" } }, id));
+    expect((await ok<VoteState>(voteApi.get(id))).event!.voteTitle).toBe("ຊຸດງາມ");
+    expect(await (await admin.export({ token }, id)).text()).toContain("ຜົນໂຫວດ: ຊຸດງາມ");
+    expect((await openEvent(token)).event.voteTitle).toBe("");
+  });
+
   it("stores candidate photos, replaces them even when scored, and deletes them with the event", async () => {
     const jpeg = (n: number) => Buffer.from([0xff, 0xd8, 0xff, 0xe0, ...Array(20).fill(n)]).toString("base64");
     const upload = async (n: number) => (await ok<{ id: string }>(admin.uploadImage({ token, body: { data: jpeg(n) } }))).id;

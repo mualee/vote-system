@@ -23,6 +23,8 @@ export interface EventSettings {
   access: EventAccess;
   useScore: boolean;
   useVote: boolean;
+  /** ໂຫວດຫຍັງ, "" = ບໍ່ໄດ້ຕັ້ງ */
+  voteTitle: string;
   maxPicks: number;
   allowEdit: boolean;
   showResults: boolean;

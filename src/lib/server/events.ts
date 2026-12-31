@@ -81,6 +81,7 @@ export async function createEvent(db: Database, s: SettingsParsed): Promise<stri
     ...(await imageChanges(db, [], s.candidates)),
     [`events/${id}`]: {
       ...s,
+      voteTitle: s.voteTitle ?? "",
       candidates: toRecord(s.candidates, new Set(), "c"),
       criteria: toRecord(s.criteria, new Set(), "k"),
       status: "draft",
@@ -92,7 +93,7 @@ export async function createEvent(db: Database, s: SettingsParsed): Promise<stri
 }
 
 /** ສ່ວນທີ່ຫ້າມປ່ຽນເມື່ອມີຄົນໃຫ້ຄະແນນແລ້ວ (ຊື່ບໍ່ລວມຢູ່ໃນນີ້) */
-function structure(s: Omit<SettingsParsed, "title" | "allowEdit" | "showResults">): string {
+function structure(s: Omit<SettingsParsed, "title" | "voteTitle" | "allowEdit" | "showResults">): string {
   return JSON.stringify([
     s.access,
     s.useScore,

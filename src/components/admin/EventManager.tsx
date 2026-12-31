@@ -7,7 +7,7 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { Button, buttonClass, Card, ConfirmDialog, Loading, Notice, Toggle } from "@/components/ui";
 import { errorMessage, RequestError } from "@/lib/client/api";
 import { usePoll } from "@/lib/client/usePoll";
-import { currentScreen, screensOf } from "@/lib/event";
+import { currentScreen, screensOf, voteHeading } from "@/lib/event";
 import { scoreBoard, voteBoard } from "@/lib/scoring";
 import type { AdminEventDetail, Screen } from "@/lib/types";
 import { useAdmin } from "./AdminGate";
@@ -177,7 +177,7 @@ export function EventManager({ id }: { id: string }) {
             {event.useScore && (
               <ResultsTable title="ຄະແນນ" rows={scoreBoard(event, results, counts.ballots)} event={event} results={results} ballots={counts.ballots} />
             )}
-            {event.useVote && <ResultsTable title="ໂຫວດ" rows={voteBoard(event, results, counts.ballots)} />}
+            {event.useVote && <ResultsTable title={voteHeading(event)} rows={voteBoard(event, results, counts.ballots)} />}
             <div className="flex flex-wrap gap-3">
               <Button variant="outline" busy={busy === "csv"} onClick={() => act("csv", () => download(`${base}/export`, `${id}-results.csv`))}>
                 Export ຜົນ (CSV)

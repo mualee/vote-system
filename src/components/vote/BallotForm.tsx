@@ -4,6 +4,7 @@ import { CandidatePhoto } from "@/components/CandidatePhoto";
 import { Button, Card, ConfirmDialog, inputClass, Notice } from "@/components/ui";
 import { errorMessage } from "@/lib/client/api";
 import { cleanDigits, loadDraft, missingCells, parseScore, saveDraft, toBallot, type Draft } from "@/lib/client/draft";
+import { voteHeading } from "@/lib/event";
 import type { Criterion, EventSettings, VoteState } from "@/lib/types";
 
 export type Ballot = ReturnType<typeof toBallot>;
@@ -108,7 +109,7 @@ export function BallotForm({
             id="cell-picks"
             className={`rounded-2xl bg-white p-4 shadow-lg sm:p-6 ${missingSet.has("picks") ? "ring-4 ring-gold" : ""}`}
           >
-            <h2 className="text-xl font-bold text-brand">ໂຫວດ</h2>
+            <h2 className="text-xl font-bold text-brand">{voteHeading(event)}</h2>
             <p className="mb-3 text-muted">
               {event.maxPicks === 1 ? "ເລືອກ 1 ຄົນ" : `ເລືອກໄດ້ສູງສຸດ ${event.maxPicks} · ເລືອກແລ້ວ ${draft.picks.length}`}
             </p>

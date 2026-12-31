@@ -38,6 +38,8 @@ export const settingsSchema = z.strictObject({
   access: z.enum(["list", "open"]),
   useScore: z.boolean(),
   useVote: z.boolean(),
+  // ບໍ່ໃຊ້ .default(): partial() ຈະຕື່ມຄ່າ "" ໃສ່ທຸກ PATCH ແລ້ວລຶບຫົວຂໍ້ເກົ່າ
+  voteTitle: z.string().trim().max(LIMITS.title, `ຫົວຂໍ້ໂຫວດຍາວເກີນ ${LIMITS.title} ຕົວ`).optional(),
   maxPicks: z
     .number("ຈຳນວນທີ່ໂຫວດໄດ້ບໍ່ຖືກຕ້ອງ")
     .int("ຈຳນວນທີ່ໂຫວດໄດ້ຕ້ອງເປັນຈຳນວນເຕັມ")

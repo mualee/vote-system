@@ -38,7 +38,7 @@ export async function resultsCsv(db: Database, eventId: string): Promise<string>
     }
   }
   if (event.useVote) {
-    rows.push([], ["ຜົນໂຫວດ"], ["ອັນດັບ", "ຜູ້ເຂົ້າແຂ່ງ", "ລາຍລະອຽດ", "ຈຳນວນໂຫວດ"]);
+    rows.push([], [event.voteTitle ? `ຜົນໂຫວດ: ${event.voteTitle}` : "ຜົນໂຫວດ"], ["ອັນດັບ", "ຜູ້ເຂົ້າແຂ່ງ", "ລາຍລະອຽດ", "ຈຳນວນໂຫວດ"]);
     for (const r of voteBoard(event, results, counts.ballots)) rows.push([r.rank, r.name, r.detail, r.value]);
   }
   return toCsv(rows);
