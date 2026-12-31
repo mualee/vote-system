@@ -1,0 +1,9 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "events": { "$e": { ".read": "data.child('status').val() === 'open' || data.child('status').val() === 'closed'" } },
+    "counts": { "$e": { ".read": "root.child('events/' + $e + '/status').val() === 'open' || root.child('events/' + $e + '/status').val() === 'closed'" } },
+    "results": { "$e": { ".read": "root.child('events/' + $e + '/showResults').val() === true && (root.child('events/' + $e + '/status').val() === 'open' || root.child('events/' + $e + '/status').val() === 'closed')" } }
+  }
+}

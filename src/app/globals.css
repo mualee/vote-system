@@ -1,0 +1,80 @@
+@import "tailwindcss";
+
+/* ວັນນະຍຸດ ແລະ ສະຫຼະລາວຊ້ອນເທິງ-ລຸ່ມ: ທຸກຂະໜາດຕ້ອງມີ line-height ຢ່າງໜ້ອຍ 1.5 */
+@theme {
+  --font-sans: var(--font-lao), "Noto Sans Lao", "Phetsarath OT", sans-serif;
+  --color-brand: #8c1236;
+  --color-brand-dark: #6b0b28;
+  --color-brand-deep: #4d061b;
+  --color-brand-soft: #fbeef2;
+  --color-gold: #ffc73a;
+  --color-gold-dark: #e5a90d;
+  --color-ink: #2b1118;
+  --color-muted: #6f5560;
+  --color-line: #e6d5db;
+  --text-xs--line-height: 1.7;
+  --text-sm--line-height: 1.7;
+  --text-base--line-height: 1.75;
+  --text-lg--line-height: 1.7;
+  --text-xl--line-height: 1.65;
+  --text-2xl--line-height: 1.6;
+  --text-3xl--line-height: 1.6;
+  --text-4xl--line-height: 1.55;
+  --text-5xl--line-height: 1.5;
+  --text-6xl--line-height: 1.5;
+}
+
+html {
+  background: var(--color-brand);
+  color: var(--color-ink);
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  min-height: 100dvh;
+  font-family: var(--font-sans);
+  overflow-wrap: anywhere;
+}
+button:not(:disabled),
+select,
+summary {
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 3px solid var(--color-gold-dark);
+  outline-offset: 2px;
+}
+dialog::backdrop {
+  background: rgb(43 17 24 / 0.6);
+}
+
+.print-root {
+  display: none;
+}
+@media print {
+  html {
+    background: #fff;
+  }
+  body.printing-cards > *:not(.print-root) {
+    display: none !important;
+  }
+  body.printing-cards > .print-root {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 4mm;
+  }
+  .print-card {
+    break-inside: avoid;
+    border: 1px dashed #999;
+    padding: 4mm;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
