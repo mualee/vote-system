@@ -30,7 +30,7 @@ export function route<P extends Record<string, string> = Record<never, string>>(
         );
       }
     }
-    res.headers.set("Cache-Control", "no-store");
+    if (!res.ok || !res.headers.has("Cache-Control")) res.headers.set("Cache-Control", "no-store");
     return res;
   };
 }

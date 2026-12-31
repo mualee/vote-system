@@ -6,7 +6,8 @@ import type { VoterRow } from "../types";
 import { shallowKeys } from "./admin";
 import { removeBallot } from "./ballots";
 import { ApiError } from "./errors";
-import { getEvent, newId } from "./events";
+import { getEvent } from "./events";
+import { newId } from "./ids";
 
 interface Voter {
   name: string;

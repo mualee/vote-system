@@ -1,20 +1,13 @@
 import "server-only";
-import { randomInt } from "node:crypto";
 import type { Database } from "firebase-admin/database";
 import { parseCounts, parseEvent } from "../event";
 import type { SettingsParsed } from "../schema";
 import { tally } from "../scoring";
 import type { AdminEventDetail, AdminEventSummary, Ballot, EventView, Results } from "../types";
 import { ApiError, notFound } from "./errors";
+import { newId } from "./ids";
+import { imageChanges } from "./images";
 import { rateLimitPrefix } from "./rateLimit";
-
-const ID_CHARS = "23456789abcdefghjkmnpqrstuvwxyz";
-/** ມີ prefix ເປັນຕົວອັກສອນສະເໝີ ເພື່ອບໍ່ໃຫ້ RTDB ແປງ key ຕົວເລກເປັນ array */
-export function newId(prefix: string, length: number): string {
-  let out = prefix;
-  for (let i = 0; i < length; i++) out += ID_CHARS[randomInt(ID_CHARS.length)];
-  return out;
-}
 
 export async function getEvent(db: Database, id: string): Promise<EventView> {
   const event = parseEvent(id, (await db.ref(`events/${id}`).get()).val());
@@ -85,6 +78,7 @@ export async function createEvent(db: Database, s: SettingsParsed): Promise<stri
   assertUsable(s);
   const id = newId("e", 9);
   await db.ref().update({
+    ...(await imageChanges(db, [], s.candidates)),
     [`events/${id}`]: {
       ...s,
       candidates: toRecord(s.candidates, new Set(), "c"),
@@ -128,7 +122,9 @@ export async function updateEvent(db: Database, id: string, patch: Partial<Setti
   const update: Record<string, unknown> = { ...rest };
   if (candidates) update.candidates = toRecord(candidates, new Set(event.candidates.map((c) => c.id)), "c");
   if (criteria) update.criteria = toRecord(criteria, new Set(event.criteria.map((k) => k.id)), "k");
-  if (Object.keys(update).length) await db.ref(`events/${id}`).update(update);
+  const images = candidates ? await imageChanges(db, event.candidates, candidates) : {};
+  const paths = Object.fromEntries(Object.entries(update).map(([key, value]) => [`events/${id}/${key}`, value]));
+  if (Object.keys(paths).length) await db.ref().update({ ...paths, ...images });
 }
 
 export async function setStatus(db: Database, id: string, status: "open" | "closed") {
@@ -175,10 +171,10 @@ export async function recount(db: Database, id: string) {
 }
 
 export async function deleteEvent(db: Database, id: string) {
-  await getEvent(db, id);
+  const event = await getEvent(db, id);
   const prefix = rateLimitPrefix(id);
   const limits = await db.ref("rateLimits").orderByKey().startAt(prefix).endAt(`${prefix}\uf8ff`).get();
-  const update: Record<string, null> = {};
+  const update: Record<string, null> = await imageChanges(db, event.candidates, []);
   for (const root of ["events", "counts", "results", "voters", "codes", "ballots"]) update[`${root}/${id}`] = null;
   for (const key of Object.keys(limits.val() ?? {})) update[`rateLimits/${key}`] = null;
   await db.ref().update(update);

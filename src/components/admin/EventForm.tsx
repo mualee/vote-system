@@ -1,9 +1,14 @@
 "use client";
 import { useState, type ReactNode } from "react";
 import { Button, Field, inputClass, Notice, Toggle } from "@/components/ui";
+import { CandidatePhoto } from "@/components/CandidatePhoto";
 import { errorMessage } from "@/lib/client/api";
+import { shrinkImage } from "@/lib/client/image";
+import { LIST_ACCEPT, readListFile } from "@/lib/client/listFile";
 import { LIMITS, settingsSchema, type SettingsInput } from "@/lib/schema";
 import type { EventAccess, EventSettings } from "@/lib/types";
+import { useAdmin } from "./AdminGate";
+import { FileButton } from "./FileButton";
 
 interface Row {
   key: number;
@@ -12,17 +17,19 @@ interface Row {
 }
 interface CandidateRow extends Row {
   detail: string;
+  image: string;
 }
 interface CriterionRow extends Row {
   max: string;
 }
 
 let nextKey = 0;
-const candidateRow = (c?: { id: string; name: string; detail: string }): CandidateRow => ({
+const candidateRow = (c?: { id?: string; name: string; detail: string; image?: string }): CandidateRow => ({
   key: nextKey++,
   id: c?.id,
   name: c?.name ?? "",
   detail: c?.detail ?? "",
+  image: c?.image ?? "",
 });
 const criterionRow = (k?: { id: string; name: string; max: number }): CriterionRow => ({
   key: nextKey++,
@@ -45,6 +52,7 @@ export function EventForm({
   onSubmit: (settings: SettingsInput) => Promise<void>;
   onCancel?: () => void;
 }) {
+  const { call } = useAdmin();
   const [title, setTitle] = useState(initial?.title ?? "");
   const [access, setAccess] = useState<EventAccess>(initial?.access ?? "list");
   const [useScore, setUseScore] = useState(initial?.useScore ?? true);
@@ -60,7 +68,34 @@ export function EventForm({
   );
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [listNote, setListNote] = useState<{ tone: "success" | "error"; text: string } | null>(null);
   const locked = Boolean(lockedReason);
+
+  async function importList(file: File) {
+    setListNote(null);
+    try {
+      const rows = await readListFile(file);
+      const kept = candidates.filter((c) => !isBlank(c));
+      const room = LIMITS.candidates - kept.length;
+      if (rows.length > room) throw new Error(`ໃນໄຟລ໌ມີ ${rows.length} ຄົນ ແຕ່ເພີ່ມໄດ້ອີກພຽງ ${room} (ສູງສຸດ ${LIMITS.candidates})`);
+      const added = rows.map((r) => candidateRow({ name: r.name.slice(0, LIMITS.name), detail: r.detail.slice(0, LIMITS.detail) }));
+      setCandidates((now) => [...now.filter((c) => !isBlank(c)), ...added]);
+      setListNote({ tone: "success", text: `ເພີ່ມ ${rows.length} ຄົນຈາກໄຟລ໌ແລ້ວ. ກວດຄືນ ແລ້ວກົດ “${submitLabel}”.` });
+    } catch (e) {
+      setListNote({ tone: "error", text: (e as Error).message });
+    }
+  }
+
+  async function uploadPhoto(key: number, file: File) {
+    setListNote(null);
+    try {
+      const data = await shrinkImage(file);
+      const { id } = await call<{ id: string }>("/api/admin/images", { method: "POST", body: { data } });
+      setCandidates((now) => edit(now, key, { image: id }));
+    } catch (e) {
+      setListNote({ tone: "error", text: (e as Error).message });
+    }
+  }
 
   async function submit() {
     setError("");
@@ -73,7 +108,7 @@ export function EventForm({
       allowEdit,
       showResults,
       // ແຖວໃໝ່ທີ່ປະວ່າງໄວ້ທັງໝົດບໍ່ນັບ
-      candidates: candidates.filter((c) => c.id || c.name.trim() || c.detail.trim()).map(({ id, name, detail }) => ({ id, name, detail })),
+      candidates: candidates.filter((c) => !isBlank(c)).map(({ id, name, detail, image }) => ({ id, name, detail, image })),
       criteria: criteria.filter((k) => k.id || k.name.trim()).map(({ id, name, max }) => ({ id, name, max: Number(max || NaN) })),
     };
     if (!useScore && !useVote) return setError("ຕ້ອງເລືອກຢ່າງໜ້ອຍ 1 ຮູບແບບ: ໃຫ້ຄະແນນ ຫຼື ໂຫວດ");
@@ -156,6 +191,27 @@ export function EventForm({
           {candidates.map((c, i) => (
             <li key={c.key} className="flex items-start gap-2">
               <span className="w-7 shrink-0 pt-2 text-right text-muted">{i + 1}.</span>
+              <div className="w-20 shrink-0 space-y-1 text-center">
+                <CandidatePhoto image={c.image} name={c.name} className="size-20 border border-line" />
+                <FileButton
+                  accept="image/jpeg,image/png,image/webp"
+                  label={`${c.image ? "ປ່ຽນ" : "ເພີ່ມ"}ຮູບຜູ້ເຂົ້າແຂ່ງ ${i + 1}`}
+                  className="w-full px-1! text-sm"
+                  onFile={(file) => uploadPhoto(c.key, file)}
+                >
+                  {c.image ? "ປ່ຽນຮູບ" : "+ ຮູບ"}
+                </FileButton>
+                {c.image && (
+                  <button
+                    type="button"
+                    aria-label={`ລຶບຮູບຜູ້ເຂົ້າແຂ່ງ ${i + 1}`}
+                    className="min-h-11 w-full text-sm text-red-700 underline"
+                    onClick={() => setCandidates(edit(candidates, c.key, { image: "" }))}
+                  >
+                    ລຶບຮູບ
+                  </button>
+                )}
+              </div>
               <div className="grid min-w-0 flex-1 gap-2 sm:grid-cols-2">
                 <input
                   aria-label={`ຊື່ຜູ້ເຂົ້າແຂ່ງ ${i + 1}`}
@@ -181,10 +237,19 @@ export function EventForm({
           ))}
         </ol>
         {!locked && candidates.length < LIMITS.candidates && (
-          <Button variant="outline" onClick={() => setCandidates([...candidates, candidateRow()])}>
-            + ເພີ່ມຜູ້ເຂົ້າແຂ່ງ
-          </Button>
+          <>
+            <div className="flex flex-wrap gap-3">
+              <Button variant="outline" onClick={() => setCandidates([...candidates, candidateRow()])}>
+                + ເພີ່ມຜູ້ເຂົ້າແຂ່ງ
+              </Button>
+              <FileButton accept={LIST_ACCEPT} onFile={importList}>
+                Upload ລາຍຊື່ (Excel / CSV)
+              </FileButton>
+            </div>
+            <p className="text-sm text-muted">ໄຟລ໌: ຖັນທີ 1 = ຊື່, ຖັນທີ 2 = ລາຍລະອຽດ (ບໍ່ບັງຄັບ). ລາຍຊື່ຈະຕໍ່ທ້າຍຄົນທີ່ມີຢູ່.</p>
+          </>
         )}
+        {listNote && <Notice tone={listNote.tone}>{listNote.text}</Notice>}
       </Section>
 
       {useScore && (
@@ -249,6 +314,11 @@ export function EventForm({
       </div>
     </form>
   );
+}
+
+/** ແຖວໃໝ່ທີ່ຍັງບໍ່ໄດ້ພິມຫຍັງ */
+function isBlank(c: CandidateRow): boolean {
+  return !c.id && !c.name.trim() && !c.detail.trim() && !c.image;
 }
 
 function edit<T extends Row>(rows: T[], key: number, change: Partial<T>): T[] {

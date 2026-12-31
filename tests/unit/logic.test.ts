@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { cleanDigits, missingCells, sanitizeDraft } from "@/lib/client/draft";
+import { decodeText, parseDelimited, toListRows } from "@/lib/client/listFile";
 import { toCsv } from "@/lib/csv";
 import { parseEvent } from "@/lib/event";
 import { CODE_ALPHABET, isCodeShape, normalizeCode, settingsSchema } from "@/lib/schema";
@@ -18,7 +19,7 @@ const event: EventSettings = {
   maxPicks: 2,
   allowEdit: false,
   showResults: true,
-  candidates: ["ca", "cb", "cc"].map((id) => ({ id, name: id, detail: "" })),
+  candidates: ["ca", "cb", "cc"].map((id) => ({ id, name: id, detail: "", image: "" })),
   criteria: [
     { id: "k1", name: "1", max: 10 },
     { id: "k2", name: "2", max: 100 },
@@ -28,10 +29,10 @@ const event: EventSettings = {
 describe("scoring", () => {
   it("averages the total over the number of ballots and shares tied ranks", () => {
     const board = scoreBoard(event, { ca: { sum: 100 }, cb: { sum: 200 }, cc: { sum: 200 } }, 3);
-    expect(board.map((r) => [r.id, r.rank, formatScore(r.value)])).toEqual([
-      ["cb", 1, "66.67"],
-      ["cc", 1, "66.67"],
-      ["ca", 3, "33.33"],
+    expect(board.map((r) => [r.id, r.rank, formatScore(r.value), r.total])).toEqual([
+      ["cb", 1, "66.67", 200],
+      ["cc", 1, "66.67", 200],
+      ["ca", 3, "33.33", 100],
     ]);
   });
   it("handles no ballots without dividing by zero", () => {
@@ -54,6 +55,23 @@ describe("csv", () => {
   it("has a BOM, escapes quotes and neutralises formulas", () => {
     const csv = toCsv([['a"b', "=1+1", "+x", "-x", "@x", "\t=x", " =x", 'ລາວ,"', -5]]);
     expect(csv).toBe(`\uFEFF"a""b","'=1+1","'+x","'-x","'@x","'\t=x","' =x","ລາວ,""",-5\r\n`);
+  });
+});
+
+describe("list files", () => {
+  const read = (text: string) => toListRows(parseDelimited(text)).map((r) => [r.name, r.detail]);
+  it("reads plain names, one per line", () => expect(read("ກ\r\n\r\n ຂ \nຄ")).toEqual([["ກ", ""], ["ຂ", ""], ["ຄ", ""]]));
+  it("maps columns by header", () => {
+    expect(read('ລ/ດ,ຊື່ຜູ້ເຂົ້າແຂ່ງ,ລາຍລະອຽດ\n1,"ກ, ""ດາວ""",ເພງ\n2,ຂ,')).toEqual([['ກ, "ດາວ"', "ເພງ"], ["ຂ", ""]]);
+  });
+  it("skips a number column when there is no header", () => expect(read("1\tກ\tx\n2\tຂ\ty")).toEqual([["ກ", "x"], ["ຂ", "y"]]));
+  it("does not mistake a real first row for a header", () => {
+    expect(read("ກຸ່ມ A;ໜຶ່ງ\nກຸ່ມ B;ສອງ")).toEqual([["ກຸ່ມ A", "ໜຶ່ງ"], ["ກຸ່ມ B", "ສອງ"]]);
+  });
+  it("strips the BOM, reads UTF-16 and rejects other encodings", () => {
+    expect(decodeText(new TextEncoder().encode("\uFEFFກ"))).toBe("ກ");
+    expect(decodeText(new Uint8Array([0xff, 0xfe, 0x81, 0x0e]))).toBe("ກ");
+    expect(() => decodeText(new Uint8Array([0xa1, 0xa2]))).toThrow("UTF-8");
   });
 });
 

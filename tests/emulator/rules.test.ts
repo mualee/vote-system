@@ -26,6 +26,8 @@ beforeAll(async () => {
       voters: all({ v1: { name: "n", code: "ABCDEFGH" } }),
       codes: all({ ABCDEFGH: "v1" }),
       ballots: all({ v1: { at: 1 } }),
+      images: { i1: { type: "image/jpeg", data: "x" } },
+      imagePending: { i1: 1 },
       rateLimits: { x: { count: 1, resetAt: 1 } },
     }),
   );
@@ -56,7 +58,7 @@ describe("security rules", () => {
         await assertFails(get(ref(db, `${root}/open`)));
         await assertFails(get(ref(db, `${root}/open/v1`)));
       }
-      for (const path of ["/", "events", "counts", "results", "voters", "codes", "ballots", "rateLimits", "rateLimits/x"]) {
+      for (const path of ["/", "events", "counts", "results", "voters", "codes", "ballots", "rateLimits", "rateLimits/x", "images", "images/i1", "imagePending"]) {
         await assertFails(get(ref(db, path)));
       }
     }
@@ -65,7 +67,7 @@ describe("security rules", () => {
   it("denies every write", async () => {
     for (const db of Object.values(clients())) {
       for (const path of ["events/open/title", "events/new", "counts/open/ballots", "results/open/c1/sum", "voters/open/v2",
-        "codes/open/X", "ballots/open/v1", "ballots/open/new", "rateLimits/x", "anything"]) {
+        "codes/open/X", "ballots/open/v1", "ballots/open/new", "rateLimits/x", "images/i1", "anything"]) {
         await assertFails(set(ref(db, path), 1));
       }
       await assertFails(update(ref(db), { "results/open/c1/sum": 9 }));

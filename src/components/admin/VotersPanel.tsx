@@ -5,7 +5,9 @@ import { createPortal, flushSync } from "react-dom";
 import { Button, Card, ConfirmDialog, Field, inputClass, Notice, Spinner } from "@/components/ui";
 import { errorMessage } from "@/lib/client/api";
 import type { Counts, VoterRow } from "@/lib/types";
+import { LIST_ACCEPT, readListFile } from "@/lib/client/listFile";
 import { useAdmin } from "./AdminGate";
+import { FileButton } from "./FileButton";
 
 interface PrintCard {
   id: string;
@@ -57,6 +59,17 @@ export function VotersPanel({
   const names = text.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
   const link = (code: string) => `${window.location.origin}/vote/${eventId}#c=${code}`;
   const shown = voters?.filter((v) => `${v.name} ${v.code}`.toLowerCase().includes(filter.trim().toLowerCase()));
+
+  async function loadFile(file: File) {
+    setMessage(null);
+    try {
+      const rows = await readListFile(file);
+      setText((now) => [now.trim(), ...rows.map((r) => r.name.replace(/\s+/g, " "))].filter(Boolean).join("\n"));
+      setMessage({ tone: "success", text: `ອ່ານໄດ້ ${rows.length} ຊື່. ກວດຄືນ ແລ້ວກົດ “ເພີ່ມ”.` });
+    } catch (e) {
+      setMessage({ tone: "error", text: (e as Error).message });
+    }
+  }
 
   async function add() {
     setBusy("add");
@@ -113,12 +126,17 @@ export function VotersPanel({
   return (
     <>
       <Card className="space-y-3">
-        <Field label="ເພີ່ມລາຍຊື່" hint="1 ຄົນຕໍ່ແຖວ. ລະບົບຈະສ້າງລະຫັດໃຫ້ແຕ່ລະຄົນ.">
+        <Field label="ເພີ່ມລາຍຊື່" hint="1 ຄົນຕໍ່ແຖວ ຫຼື upload ໄຟລ໌ (ຖັນທີ 1 = ຊື່). ລະບົບຈະສ້າງລະຫັດໃຫ້ແຕ່ລະຄົນ.">
           <textarea className={`${inputClass} min-h-32`} value={text} onChange={(e) => setText(e.target.value)} />
         </Field>
-        <Button onClick={add} busy={busy === "add"} disabled={names.length === 0}>
-          ເພີ່ມ {names.length > 0 && `${names.length} ຄົນ`}
-        </Button>
+        <div className="flex flex-wrap gap-3">
+          <Button onClick={add} busy={busy === "add"} disabled={names.length === 0}>
+            ເພີ່ມ {names.length > 0 && `${names.length} ຄົນ`}
+          </Button>
+          <FileButton accept={LIST_ACCEPT} onFile={loadFile}>
+            Upload ລາຍຊື່ (Excel / CSV)
+          </FileButton>
+        </div>
         {message && <Notice tone={message.tone}>{message.text}</Notice>}
       </Card>
 

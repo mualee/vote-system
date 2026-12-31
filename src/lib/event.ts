@@ -28,7 +28,7 @@ export function parseEvent(id: string, raw: unknown): EventView | null {
     createdAt: Number(e.createdAt ?? 0),
     closedAt: Number(e.closedAt ?? 0),
     candidates: sorted(e.candidates).map(
-      ([cid, c]): Candidate => ({ id: cid, name: String(c.name ?? ""), detail: String(c.detail ?? "") }),
+      ([cid, c]): Candidate => ({ id: cid, name: String(c.name ?? ""), detail: String(c.detail ?? ""), image: String(c.image ?? "") }),
     ),
     criteria: sorted(e.criteria).map(
       ([kid, k]): Criterion => ({ id: kid, name: String(k.name ?? ""), max: Number(k.max ?? 0) }),

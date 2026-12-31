@@ -5,6 +5,8 @@ export interface Candidate {
   id: string;
   name: string;
   detail: string;
+  /** id ຂອງຮູບ (/api/images/{id}), "" = ບໍ່ມີຮູບ */
+  image: string;
 }
 
 export interface Criterion {

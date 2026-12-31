@@ -4,6 +4,8 @@ import * as session from "@/app/api/vote/[id]/session/route";
 import * as vote from "@/app/api/vote/[id]/route";
 import * as eventsApi from "@/app/api/admin/events/route";
 import * as eventApi from "@/app/api/admin/events/[id]/route";
+import * as imagesApi from "@/app/api/admin/images/route";
+import * as imageApi from "@/app/api/images/[imageId]/route";
 import * as clearApi from "@/app/api/admin/events/[id]/clear/route";
 import * as exportApi from "@/app/api/admin/events/[id]/export/route";
 import * as recountApi from "@/app/api/admin/events/[id]/recount/route";
@@ -54,6 +56,7 @@ const noParams = { params: Promise.resolve(undefined as never) };
 export const adminEndpoints = {
   list: (o: Options) => eventsApi.GET(request("/", o), noParams),
   create: (o: Options) => eventsApi.POST(request("/", { ...o, method: "POST" }), noParams),
+  uploadImage: (o: Options) => imagesApi.POST(request("/", { ...o, method: "POST" }), noParams),
   get: (o: Options, id: string) => eventApi.GET(request("/", o), ctx({ id })),
   patch: (o: Options, id: string) => eventApi.PATCH(request("/", { ...o, method: "PATCH" }), ctx({ id })),
   remove: (o: Options, id: string) => eventApi.DELETE(request("/", { ...o, method: "DELETE" }), ctx({ id })),
@@ -66,6 +69,8 @@ export const adminEndpoints = {
   removeVoter: (o: Options, id: string, voterId = "vx") =>
     voterApi.DELETE(request("/", { ...o, method: "DELETE" }), ctx({ id, voterId })),
 };
+
+export const getImage = (imageId: string) => imageApi.GET(request("/", {}), ctx({ imageId }));
 
 export const voteApi = {
   get: (id: string, o: Options = {}) => vote.GET(request("/", o), ctx({ id })),

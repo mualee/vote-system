@@ -10,6 +10,7 @@ import {
   anonymousToken,
   audit,
   failure,
+  getImage,
   login,
   makeBallot,
   ok,
@@ -256,6 +257,35 @@ describe.concurrent("admin operations", () => {
     for (const root of ["events", "counts", "results", "voters", "codes", "ballots"]) expect(await read(`${root}/${id}`)).toBeNull();
     expect(Object.keys((await read("rateLimits")) ?? {}).filter((k) => k.startsWith(id))).toEqual([]);
     expect(await failure(voteApi.get(id))).toEqual([404, "not_found"]);
+  });
+
+  it("stores candidate photos, replaces them even when scored, and deletes them with the event", async () => {
+    const jpeg = (n: number) => Buffer.from([0xff, 0xd8, 0xff, 0xe0, ...Array(20).fill(n)]).toString("base64");
+    const upload = async (n: number) => (await ok<{ id: string }>(admin.uploadImage({ token, body: { data: jpeg(n) } }))).id;
+    for (const data of [Buffer.from("<svg onload=alert(1)></svg>").toString("base64"), "????", "A".repeat(400_004)]) {
+      expect((await admin.uploadImage({ token, body: { data } })).status).toBe(400);
+    }
+    const first = await upload(1);
+    const { id, event, voters } = await openEvent(token, { candidates: [{ name: "ກ", image: first }, { name: "ຂ" }] });
+    await ok(voteApi.submit(id, makeBallot(event, () => 1), { cookie: await login(id, voters[0].code) }));
+
+    const res = await getImage(first);
+    expect([res.status, res.headers.get("content-type")]).toEqual([200, "image/jpeg"]);
+    expect(res.headers.get("cache-control")).toContain("s-maxage");
+    expect(Buffer.from(await res.arrayBuffer()).toString("base64")).toBe(jpeg(1));
+    expect((await ok<VoteState>(voteApi.get(id))).event!.candidates[0].image).toBe(first);
+
+    const second = await upload(2);
+    const withImage = (image: string) => ({ candidates: event.candidates.map((c, i) => (i ? c : { ...c, image })) });
+    await ok(admin.patch({ token, body: withImage(second) }, id));
+    const gone = await getImage(first);
+    expect([gone.status, gone.headers.get("cache-control")]).toEqual([404, "no-store"]);
+    expect((await getImage(second)).status).toBe(200);
+
+    // ຮູບຂອງງານອື່ນ ຫຼື id ທີ່ບໍ່ມີ ໃຊ້ບໍ່ໄດ້
+    expect(await failure(admin.create({ token, body: settings({ candidates: [{ name: "x", image: second }] }) }))).toEqual([400, "invalid_image"]);
+    await ok(admin.remove({ token }, id));
+    expect((await getImage(second)).status).toBe(404);
   });
 
   it("exports CSV with a BOM and neutralised formulas", async () => {

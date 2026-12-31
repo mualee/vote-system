@@ -8,6 +8,8 @@ export const LIMITS = {
   criteria: 20,
   maxScore: 1000,
   voters: 2000,
+  /** ຕົວອັກສອນ base64 (≈ 300 KB). ຮູບຖືກຫຍໍ້ໃນ browser ກ່ອນ ຈຶ່ງປົກກະຕິນ້ອຍກວ່ານີ້ຫຼາຍ */
+  imageBase64: 400_000,
 } as const;
 
 /** ບໍ່ມີ 0 O 1 I L */
@@ -48,6 +50,7 @@ export const settingsSchema = z.strictObject({
         id: id.optional(),
         name,
         detail: z.string().trim().max(LIMITS.detail, `ລາຍລະອຽດຍາວເກີນ ${LIMITS.detail} ຕົວ`).default(""),
+        image: z.union([z.literal(""), id]).default(""),
       }),
     )
     .max(LIMITS.candidates, `ຜູ້ເຂົ້າແຂ່ງສູງສຸດ ${LIMITS.candidates}`),
@@ -72,6 +75,9 @@ export const settingsPatchSchema = settingsSchema.partial();
 export const statusSchema = z.strictObject({ status: z.enum(["open", "closed"]) });
 export const votersSchema = z.strictObject({
   names: z.array(name).min(1, "ກະລຸນາໃສ່ຢ່າງໜ້ອຍ 1 ຊື່").max(LIMITS.voters, `ສູງສຸດ ${LIMITS.voters} ຄົນ`),
+});
+export const imageSchema = z.strictObject({
+  data: z.string().min(1).max(LIMITS.imageBase64, "ຮູບໃຫຍ່ເກີນໄປ"),
 });
 export const codeSchema = z.strictObject({ code: z.string().max(40) });
 export const ballotSchema = z.strictObject({

@@ -33,7 +33,8 @@ export function ResultsTable({
                     {k.name} /{k.max}
                   </th>
                 ))}
-                <th className="py-2 text-right font-semibold">{event ? "ລວມ" : "ໂຫວດ"}</th>
+                {event && <th className="py-2 pr-3 text-right font-semibold">ຄະແນນລວມ</th>}
+                <th className="py-2 text-right font-semibold">{event ? "ສະເລ່ຍ" : "ໂຫວດ"}</th>
               </tr>
             </thead>
             <tbody>
@@ -49,6 +50,7 @@ export function ResultsTable({
                       {formatScore(ballots ? (results[r.id]?.criteria?.[k.id] ?? 0) / ballots : 0)}
                     </td>
                   ))}
+                  {event && <td className="py-2 pr-3 text-right font-semibold">{r.total}</td>}
                   <td className="py-2 text-right text-lg font-bold text-brand">{formatScore(r.value)}</td>
                 </tr>
               ))}

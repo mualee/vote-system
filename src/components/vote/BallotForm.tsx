@@ -1,5 +1,6 @@
 "use client";
 import { useState } from "react";
+import { CandidatePhoto } from "@/components/CandidatePhoto";
 import { Button, Card, ConfirmDialog, inputClass, Notice } from "@/components/ui";
 import { errorMessage } from "@/lib/client/api";
 import { cleanDigits, loadDraft, missingCells, parseScore, saveDraft, toBallot, type Draft } from "@/lib/client/draft";
@@ -87,7 +88,7 @@ export function BallotForm({
         {event.useScore &&
           event.candidates.map((c, i) => (
             <Card key={c.id} className="space-y-4">
-              <CandidateTitle index={i} name={c.name} detail={c.detail} />
+              <CandidateTitle index={i} name={c.name} detail={c.detail} image={c.image} />
               {event.criteria.map((k) => (
                 <ScoreCell
                   key={k.id}
@@ -130,6 +131,7 @@ export function BallotForm({
                     >
                       {picked ? "✓" : i + 1}
                     </span>
+                    <CandidatePhoto image={c.image} name="" className="size-14" />
                     <span className="min-w-0">
                       <span className="block font-semibold">{c.name}</span>
                       {/* ຖ້າມີການໃຫ້ຄະແນນ ລາຍລະອຽດສະແດງຢູ່ຂ້າງເທິງແລ້ວ */}
@@ -180,10 +182,11 @@ export function BallotForm({
   );
 }
 
-function CandidateTitle({ index, name, detail }: { index: number; name: string; detail: string }) {
+function CandidateTitle({ index, name, detail, image }: { index: number; name: string; detail: string; image: string }) {
   return (
     <div className="flex items-start gap-3">
       <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-gold font-bold">{index + 1}</span>
+      <CandidatePhoto image={image} name={name} className="size-20" />
       <div className="min-w-0">
         <h2 className="text-xl font-bold text-brand">{name}</h2>
         {detail && <p className="whitespace-pre-line text-muted">{detail}</p>}

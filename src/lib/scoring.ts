@@ -4,9 +4,12 @@ export interface BoardRow {
   id: string;
   name: string;
   detail: string;
+  image: string;
   rank: number;
   /** ຄ່າທີ່ສະແດງ: ຄະແນນສະເລ່ຍ ຫຼື ຈຳນວນໂຫວດ */
   value: number;
+  /** ຜົນລວມດິບຈາກທຸກຄົນ (ກ່ອນຫານ) */
+  total: number;
   /** 0..1 ສຳລັບແຖບຄະແນນ */
   ratio: number;
 }
@@ -35,7 +38,7 @@ export function scoreBoard(event: BoardEvent, results: Results, ballots: number)
   const full = event.criteria.reduce((n, k) => n + k.max, 0);
   return rank(event.candidates.map((c) => ({ ...c, key: results[c.id]?.sum ?? 0 }))).map(({ key, ...c }) => {
     const value = ballots > 0 ? key / ballots : 0;
-    return { ...c, value, ratio: full > 0 ? Math.min(1, value / full) : 0 };
+    return { ...c, value, total: key, ratio: full > 0 ? Math.min(1, value / full) : 0 };
   });
 }
 
@@ -43,6 +46,7 @@ export function voteBoard(event: BoardEvent, results: Results, ballots: number):
   return rank(event.candidates.map((c) => ({ ...c, key: results[c.id]?.votes ?? 0 }))).map(({ key, ...c }) => ({
     ...c,
     value: key,
+    total: key,
     ratio: ballots > 0 ? Math.min(1, key / ballots) : 0,
   }));
 }

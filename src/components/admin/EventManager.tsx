@@ -102,8 +102,18 @@ export function EventManager({ id }: { id: string }) {
               {event.status === "draft" ? "ເປີດງານ" : "ເປີດງານຄືນ"}
             </Button>
           )}
-          <a href={`/live/${id}`} target="_blank" className={buttonClass("outline")}>
-            ໜ້າຄະແນນເວລາຈິງ ↗
+          {event.useVote && (
+            <a href={`/live/${id}?view=vote`} target="_blank" className={buttonClass("gold")}>
+              ໂຫວດ ↗
+            </a>
+          )}
+          {event.useScore && (
+            <a href={`/live/${id}?view=score`} target="_blank" className={buttonClass("gold")}>
+              ຄະແນນ ↗
+            </a>
+          )}
+          <a href={`/live/${id}?view=qr`} target="_blank" className={buttonClass("gold")}>
+            QR ↗
           </a>
           <a href={`/vote/${id}`} target="_blank" className={buttonClass("outline")}>
             ໜ້າໃຫ້ຄະແນນ ↗
