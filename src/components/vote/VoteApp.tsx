@@ -114,7 +114,7 @@ export function VoteApp({ id }: { id: string }) {
     );
   }
   const liveLink = event.showResults && (
-    <a href={`/live/${id}`} className={buttonClass("gold")}>
+    <a href={`/live/${id}?view=all`} className={buttonClass("gold")}>
       ເບິ່ງຄະແນນ
     </a>
   );

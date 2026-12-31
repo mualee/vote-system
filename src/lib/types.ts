@@ -1,5 +1,8 @@
 export type EventStatus = "draft" | "open" | "closed";
 export type EventAccess = "list" | "open";
+/** ສິ່ງທີ່ຈໍໃຫຍ່ສະແດງ, admin ເປັນຜູ້ຄຸມ */
+export const SCREENS = ["all", "vote", "score", "qr"] as const;
+export type Screen = (typeof SCREENS)[number];
 
 export interface Candidate {
   id: string;
@@ -31,6 +34,7 @@ export interface EventSettings {
 export interface EventView extends EventSettings {
   id: string;
   status: EventStatus;
+  screen: Screen;
   createdAt: number;
   closedAt: number;
 }

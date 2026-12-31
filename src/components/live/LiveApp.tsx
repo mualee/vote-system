@@ -2,18 +2,15 @@
 import { useEffect, useState } from "react";
 import { QrCode } from "@/components/QrCode";
 import { Button, Loading } from "@/components/ui";
+import { currentScreen } from "@/lib/event";
 import { scoreBoard, voteBoard } from "@/lib/scoring";
 import type { Counts } from "@/lib/types";
 import { Board } from "./Board";
 import { useLive } from "./useLive";
-import type { LiveView } from "./views";
 
-const VIEW_LABELS: Record<LiveView, string> = { vote: "ໂຫວດ", score: "ຄະແນນ", qr: "QR" };
-
-/** initialView = null: ສະແດງທຸກຢ່າງພ້ອມກັນ (ລິ້ງເກົ່າ ແລະ ລິ້ງຈາກໜ້າໃຫ້ຄະແນນ) */
-export function LiveApp({ id, initialView }: { id: string; initialView: LiveView | null }) {
+/** follow: ສະແດງຕາມທີ່ admin ກົດເລືອກ. ຖ້າບໍ່, ສະແດງທຸກຢ່າງພ້ອມກັນ */
+export function LiveApp({ id, follow }: { id: string; follow: boolean }) {
   const { event, counts, results, connected } = useLive(id);
-  const [chosen, setChosen] = useState(initialView);
 
   if (event === undefined) return <Loading>ກຳລັງເຊື່ອມຕໍ່…</Loading>;
   if (event === null) {
@@ -24,19 +21,13 @@ export function LiveApp({ id, initialView }: { id: string; initialView: LiveView
     );
   }
 
-  const views: LiveView[] = [...(event.useVote ? ["vote" as const] : []), ...(event.useScore ? ["score" as const] : []), "qr"];
-  const view = chosen && views.includes(chosen) ? chosen : null;
+  const view = follow ? currentScreen(event) : "all";
+  const single = view !== "all";
   const full = event.criteria.reduce((n, k) => n + k.max, 0);
   const voteUrl = `${window.location.origin}/vote/${id}`;
   const showScore = event.useScore && view !== "vote";
   const showVote = event.useVote && view !== "score";
   const started = counts.ballots > 0;
-
-  // ບໍ່ໂຫຼດໜ້າໃໝ່: ໂໝດເຕັມຈໍ ແລະ connection ຍັງຢູ່ຄືເກົ່າ
-  function choose(next: LiveView) {
-    setChosen(next);
-    window.history.replaceState(null, "", `?view=${next}`);
-  }
 
   return (
     <main className="flex min-h-dvh flex-col gap-[2vh] p-[clamp(0.75rem,2vw,2.5rem)] text-white">
@@ -47,19 +38,6 @@ export function LiveApp({ id, initialView }: { id: string; initialView: LiveView
             <span aria-hidden className={`size-3 rounded-full ${connected ? "bg-green-400" : "animate-pulse bg-gold"}`} />
             {connected ? (event.status === "open" ? "ເວລາຈິງ" : "ປິດແລ້ວ") : "ກຳລັງເຊື່ອມຕໍ່ໃໝ່…"}
           </span>
-          <nav aria-label="ເລືອກສິ່ງທີ່ສະແດງ" className="flex gap-1 rounded-xl bg-brand-dark p-1">
-            {views.map((v) => (
-              <button
-                key={v}
-                type="button"
-                aria-pressed={view === v}
-                onClick={() => choose(v)}
-                className={`min-h-11 rounded-lg px-4 font-semibold ${view === v ? "bg-gold text-ink" : "hover:bg-white/15"}`}
-              >
-                {VIEW_LABELS[v]}
-              </button>
-            ))}
-          </nav>
           <FullscreenButton />
         </div>
       </header>
@@ -78,7 +56,7 @@ export function LiveApp({ id, initialView }: { id: string; initialView: LiveView
           <BallotCount counts={counts} listed={event.access === "list"} inline />
         </div>
       ) : (
-        <div className={`flex flex-1 flex-col gap-[2vw] ${view ? "" : "lg:flex-row"}`}>
+        <div className={`flex flex-1 flex-col gap-[2vw] ${single ? "" : "lg:flex-row"}`}>
           {!event.showResults ? (
             <div className="flex flex-1 flex-col items-center justify-center rounded-3xl bg-brand-dark p-8 text-center">
               <p className="text-[clamp(2.25rem,6vw,7rem)] leading-[1.5] font-bold text-gold">ລໍຖ້າປະກາດຜົນ</p>
@@ -102,7 +80,7 @@ export function LiveApp({ id, initialView }: { id: string; initialView: LiveView
             </div>
           )}
 
-          {view ? (
+          {single ? (
             <BallotCount counts={counts} listed={event.access === "list"} inline />
           ) : (
             <aside className="flex shrink-0 flex-row items-center justify-center gap-6 lg:w-[clamp(13rem,18vw,24rem)] lg:flex-col">

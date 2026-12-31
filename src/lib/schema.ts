@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SCREENS } from "./types";
 
 export const LIMITS = {
   title: 150,
@@ -73,6 +74,7 @@ export type SettingsParsed = z.output<typeof settingsSchema>;
 
 export const settingsPatchSchema = settingsSchema.partial();
 export const statusSchema = z.strictObject({ status: z.enum(["open", "closed"]) });
+export const screenSchema = z.strictObject({ screen: z.enum(SCREENS) });
 export const votersSchema = z.strictObject({
   names: z.array(name).min(1, "ກະລຸນາໃສ່ຢ່າງໜ້ອຍ 1 ຊື່").max(LIMITS.voters, `ສູງສຸດ ${LIMITS.voters} ຄົນ`),
 });

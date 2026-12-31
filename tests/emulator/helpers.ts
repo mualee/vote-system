@@ -9,6 +9,7 @@ import * as imageApi from "@/app/api/images/[imageId]/route";
 import * as clearApi from "@/app/api/admin/events/[id]/clear/route";
 import * as exportApi from "@/app/api/admin/events/[id]/export/route";
 import * as recountApi from "@/app/api/admin/events/[id]/recount/route";
+import * as screenApi from "@/app/api/admin/events/[id]/screen/route";
 import * as statusApi from "@/app/api/admin/events/[id]/status/route";
 import * as votersApi from "@/app/api/admin/events/[id]/voters/route";
 import * as voterApi from "@/app/api/admin/events/[id]/voters/[voterId]/route";
@@ -61,6 +62,7 @@ export const adminEndpoints = {
   patch: (o: Options, id: string) => eventApi.PATCH(request("/", { ...o, method: "PATCH" }), ctx({ id })),
   remove: (o: Options, id: string) => eventApi.DELETE(request("/", { ...o, method: "DELETE" }), ctx({ id })),
   status: (o: Options, id: string) => statusApi.POST(request("/", { ...o, method: "POST" }), ctx({ id })),
+  screen: (o: Options, id: string) => screenApi.POST(request("/", { ...o, method: "POST" }), ctx({ id })),
   clear: (o: Options, id: string) => clearApi.POST(request("/", { ...o, method: "POST" }), ctx({ id })),
   recount: (o: Options, id: string) => recountApi.POST(request("/", { ...o, method: "POST" }), ctx({ id })),
   export: (o: Options, id: string, type = "results") => exportApi.GET(request(`/?type=${type}`, o), ctx({ id })),

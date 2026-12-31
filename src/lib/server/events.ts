@@ -1,9 +1,9 @@
 import "server-only";
 import type { Database } from "firebase-admin/database";
-import { parseCounts, parseEvent } from "../event";
+import { parseCounts, parseEvent, screensOf } from "../event";
 import type { SettingsParsed } from "../schema";
 import { tally } from "../scoring";
-import type { AdminEventDetail, AdminEventSummary, Ballot, EventView, Results } from "../types";
+import type { AdminEventDetail, AdminEventSummary, Ballot, EventView, Results, Screen } from "../types";
 import { ApiError, notFound } from "./errors";
 import { newId } from "./ids";
 import { imageChanges } from "./images";
@@ -145,6 +145,12 @@ export async function setStatus(db: Database, id: string, status: "open" | "clos
     throw refuse("ຕ້ອງເພີ່ມລາຍຊື່ຜູ້ມີສິດກ່ອນເປີດງານ");
   }
   await db.ref(`events/${id}`).update({ status });
+}
+
+export async function setScreen(db: Database, id: string, screen: Screen) {
+  const event = await getEvent(db, id);
+  if (!screensOf(event).includes(screen)) throw new ApiError(400, "invalid", "ງານນີ້ບໍ່ໄດ້ໃຊ້ຮູບແບບນີ້");
+  await db.ref(`events/${id}`).update({ screen });
 }
 
 async function closedEvent(db: Database, id: string, action: string): Promise<EventView> {

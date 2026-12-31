@@ -7,8 +7,9 @@ import { StatusBadge } from "@/components/StatusBadge";
 import { Button, buttonClass, Card, ConfirmDialog, Loading, Notice, Toggle } from "@/components/ui";
 import { errorMessage, RequestError } from "@/lib/client/api";
 import { usePoll } from "@/lib/client/usePoll";
+import { currentScreen, screensOf } from "@/lib/event";
 import { scoreBoard, voteBoard } from "@/lib/scoring";
-import type { AdminEventDetail } from "@/lib/types";
+import type { AdminEventDetail, Screen } from "@/lib/types";
 import { useAdmin } from "./AdminGate";
 import { EventForm } from "./EventForm";
 import { ResultsTable } from "./ResultsTable";
@@ -16,6 +17,8 @@ import { VotersPanel } from "./VotersPanel";
 
 type Tab = "overview" | "voters" | "settings";
 type Confirm = "close" | "clear" | "delete";
+
+const SCREEN_LABELS: Record<Screen, string> = { all: "ທຸກຢ່າງ", vote: "ໂຫວດ", score: "ຄະແນນ", qr: "QR" };
 
 export function EventManager({ id }: { id: string }) {
   const { call, download } = useAdmin();
@@ -102,23 +105,41 @@ export function EventManager({ id }: { id: string }) {
               {event.status === "draft" ? "ເປີດງານ" : "ເປີດງານຄືນ"}
             </Button>
           )}
-          {event.useVote && (
-            <a href={`/live/${id}?view=vote`} target="_blank" className={buttonClass("gold")}>
-              ໂຫວດ ↗
-            </a>
-          )}
-          {event.useScore && (
-            <a href={`/live/${id}?view=score`} target="_blank" className={buttonClass("gold")}>
-              ຄະແນນ ↗
-            </a>
-          )}
-          <a href={`/live/${id}?view=qr`} target="_blank" className={buttonClass("gold")}>
-            QR ↗
-          </a>
           <a href={`/vote/${id}`} target="_blank" className={buttonClass("outline")}>
             ໜ້າໃຫ້ຄະແນນ ↗
           </a>
         </div>
+        <section aria-label="ຄຸມຈໍສະແດງຜົນ" className="space-y-3 rounded-xl border border-line p-4">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h2 className="font-bold text-brand">ຄຸມຈໍສະແດງຜົນ</h2>
+              <p className="text-sm text-muted">
+                {event.status === "draft" ? "ຈໍຈະສະແດງເມື່ອເປີດງານ" : "ເປີດຈໍສະແດງຄັ້ງດຽວ ແລ້ວກົດປຸ່ມລຸ່ມນີ້ ຈໍຈະປ່ຽນຕາມເອງ"}
+              </p>
+            </div>
+            {/* target ມີຊື່: ກົດຊ້ຳຈະໃຊ້ໜ້າຕ່າງເກົ່າ ບໍ່ເປີດໃໝ່ */}
+            <a href={`/live/${id}`} target={`live-${id}`} className={buttonClass("outline")}>
+              ເປີດຈໍສະແດງ ↗
+            </a>
+          </div>
+          <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {screensOf(event).map((screen) => {
+              const active = currentScreen(event) === screen;
+              return (
+                <Button
+                  key={screen}
+                  variant={active ? "gold" : "outline"}
+                  aria-pressed={active}
+                  busy={busy === `screen-${screen}`}
+                  disabled={busy.startsWith("screen-")}
+                  onClick={() => act(`screen-${screen}`, () => call(`${base}/screen`, { method: "POST", body: { screen } }))}
+                >
+                  {SCREEN_LABELS[screen]}
+                </Button>
+              );
+            })}
+          </div>
+        </section>
         <Toggle
           checked={event.showResults}
           disabled={busy === "show"}

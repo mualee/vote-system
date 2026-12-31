@@ -259,6 +259,19 @@ describe.concurrent("admin operations", () => {
     expect(await failure(voteApi.get(id))).toEqual([404, "not_found"]);
   });
 
+  it("lets the admin choose what the big screen shows", async () => {
+    const { id, event } = await openEvent(token, { useVote: false });
+    expect(event.screen).toBe("all");
+    await ok(admin.screen({ token, body: { screen: "qr" } }, id));
+    expect(await read(`events/${id}/screen`)).toBe("qr");
+    expect(await failure(admin.screen({ token, body: { screen: "vote" } }, id))).toEqual([400, "invalid"]);
+    expect((await admin.screen({ token, body: { screen: "x" } }, id)).status).toBe(400);
+    expect(await failure(admin.screen({ token, body: { screen: "qr" } }, "enone"))).toEqual([404, "not_found"]);
+    expect(await read("events/enone")).toBeNull();
+    await ok(admin.patch({ token, body: { title: "ໃໝ່" } }, id));
+    expect(await read(`events/${id}/screen`)).toBe("qr");
+  });
+
   it("stores candidate photos, replaces them even when scored, and deletes them with the event", async () => {
     const jpeg = (n: number) => Buffer.from([0xff, 0xd8, 0xff, 0xe0, ...Array(20).fill(n)]).toString("base64");
     const upload = async (n: number) => (await ok<{ id: string }>(admin.uploadImage({ token, body: { data: jpeg(n) } }))).id;

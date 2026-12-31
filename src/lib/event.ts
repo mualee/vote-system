@@ -1,4 +1,4 @@
-import type { Candidate, Counts, Criterion, EventView } from "./types";
+import { SCREENS, type Candidate, type Counts, type Criterion, type EventView, type Screen } from "./types";
 
 type Raw = Record<string, unknown>;
 
@@ -19,6 +19,7 @@ export function parseEvent(id: string, raw: unknown): EventView | null {
     id,
     title: e.title,
     status: e.status,
+    screen: SCREENS.find((s) => s === e.screen) ?? "all",
     access: e.access === "open" ? "open" : "list",
     useScore: e.useScore === true,
     useVote: e.useVote === true,
@@ -34,6 +35,16 @@ export function parseEvent(id: string, raw: unknown): EventView | null {
       ([kid, k]): Criterion => ({ id: kid, name: String(k.name ?? ""), max: Number(k.max ?? 0) }),
     ),
   };
+}
+
+/** ມຸມມອງທີ່ງານນີ້ໃຊ້ໄດ້ */
+export function screensOf(event: Pick<EventView, "useVote" | "useScore">): Screen[] {
+  return SCREENS.filter((s) => (s !== "vote" || event.useVote) && (s !== "score" || event.useScore));
+}
+
+/** ມຸມມອງທີ່ສະແດງຢູ່ແທ້: ກັບໄປ "all" ຖ້າຮູບແບບນັ້ນຖືກປິດພາຍຫຼັງ */
+export function currentScreen(event: EventView): Screen {
+  return screensOf(event).includes(event.screen) ? event.screen : "all";
 }
 
 export function parseCounts(raw: unknown): Counts {
